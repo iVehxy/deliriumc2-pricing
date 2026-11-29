@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DELIRIUMC2 · Public Records</title>
+<style>
+  :root{
+    --bg:#050008; --card:#11001c; --sidebar:#0a0012;
+    --purple:#9d00ff; --purple-soft:rgba(157,0,255,.25);
+    --red:#ff003c; --red-soft:rgba(255,0,60,.25);
+    --text:#fff; --muted:#9a8fa8; --line:rgba(255,255,255,.06);
+  }
+  *{box-sizing:border-box}
+  body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;margin:0;display:flex;min-height:100vh}
+
+  .sidebar{width:250px;background:var(--sidebar);border-right:1px solid var(--purple-soft);
+    padding:30px 20px;display:flex;flex-direction:column;position:fixed;height:100vh;overflow-y:auto}
+  .sidebar-logo{font-size:1.5rem;font-weight:800;letter-spacing:2px;margin-bottom:40px;text-decoration:none;color:var(--text)}
+  .sidebar-logo span{color:var(--purple)} .sidebar-logo em{font-style:normal;color:var(--red)}
+  .sidebar-menu{list-style:none;padding:0;margin:0}
+  .sidebar-menu li{margin-bottom:10px}
+  .sidebar-menu a{color:var(--muted);text-decoration:none;font-weight:600;font-size:.9rem;
+    display:block;padding:12px 15px;border-radius:8px;transition:.2s;border-left:3px solid transparent}
+  .sidebar-menu a:hover,.sidebar-menu a.active{background:rgba(157,0,255,.1);color:var(--text);border-left-color:var(--purple)}
+  .dropdown-menu{list-style:none;padding:0;margin:5px 0 0 15px;display:none}
+  .dropdown-menu.active{display:block}
+  .dropdown-menu a{font-size:.85rem;padding:8px 15px;border-left:2px solid var(--purple-soft)}
+
+  .main{margin-left:250px;padding:50px 24px 100px;flex:1;
+    background-image:radial-gradient(circle at 15% 10%,rgba(157,0,255,.10),transparent 30%),
+                     radial-gradient(circle at 85% 90%,rgba(255,0,60,.10),transparent 30%)}
+  h1{font-size:clamp(1.6rem,4vw,2.4rem);letter-spacing:3px;margin:0 0 6px}
+  h1 span{color:var(--purple);text-shadow:0 0 20px rgba(157,0,255,.6)}
+  h1 em{font-style:normal;color:var(--red)}
+  .sub{color:var(--muted);letter-spacing:4px;font-size:.75rem;text-transform:uppercase;margin:0 0 34px}
+
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+  .tabs button{background:rgba(157,0,255,.12);border:1px solid rgba(157,0,255,.4);color:#fff;
+    padding:10px 16px;border-radius:8px;font-weight:600;font-size:.82rem;cursor:pointer;transition:.2s}
+  .tabs button:hover{background:var(--purple)}
+  .tabs button.active{background:var(--purple);border-color:var(--purple)}
+
+  form{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+  input{flex:1;min-width:240px;background:rgba(0,0,0,.4);border:1px solid rgba(157,0,255,.35);
+    color:#fff;padding:13px 16px;border-radius:10px;font-size:.9rem;outline:none}
+  input:focus{border-color:var(--purple)}
+  form button{background:var(--red);border:none;color:#fff;padding:13px 26px;border-radius:10px;
+    font-weight:700;font-size:.85rem;letter-spacing:1px;cursor:pointer}
+  form button:hover{opacity:.85}
+
+  .count{color:var(--muted);font-size:.78rem;letter-spacing:2px;margin-bottom:10px;text-transform:uppercase}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--purple-soft);
+    border-radius:12px;overflow:hidden;font-size:.88rem}
+  th{text-align:left;padding:12px 14px;color:var(--purple);border-bottom:1px solid var(--purple-soft);
+    font-size:.74rem;letter-spacing:2px;text-transform:uppercase;font-weight:600}
+  td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:rgba(157,0,255,.06)}
+  td a{color:var(--red);text-decoration:none;font-weight:600}
+  td a:hover{text-decoration:underline}
+  .note{color:var(--muted);font-size:.75rem;margin-top:26px;line-height:1.6}
+  .err{color:var(--red);font-size:.85rem}
+
+  @media(max-width:768px){
+    body{flex-direction:column}
+    .sidebar{width:100%;height:auto;position:relative;border-right:none;border-bottom:1px solid var(--purple-soft)}
+    .main{margin-left:0;padding-top:30px}
+  }
+</style>
+</head>
+<body>
+
+<nav class="sidebar">
+  <a href="./" class="sidebar-logo">DELIRIUM<span>C2</span> <em>//</em></a>
+  <ul class="sidebar-menu">
+    <li><a href="./">💰 Pricing Plans</a></li>
+    <li>
+      <a href="#" onclick="event.preventDefault();document.getElementById('toolsDropdown').classList.toggle('active')">🛠️ Tools ▾</a>
+      <ul class="dropdown-menu active" id="toolsDropdown">
+        <li><a href="ping/">IP Pinger</a></li>
+        <li><a href="gradient.html">🎨 Gradient Tool</a></li>
+        <li><a href="geo.html">🌍 IP Geolocation</a></li>
+        <li><a href="json.html">🧩 JSON Repair</a></li>
+        <li><a href="devtools.html">⚙️ Dev Tools</a></li>
+        <li><a href="more-tools.html">🚀 More Tools</a></li>
+        <li><a href="osint.html">🕵️ OSINT + Court Records</a></li>
+        <li><a href="dox.html" class="active">🗂️ Public Records</a></li>
+        <li><a href="dns.html">🔍 DNS Lookup</a></li>
+        <li><a href="text-tools.html">📝 Text Tools</a></li>
+        <li><a href="wheel.html">🎡 Giveaway Wheel</a></li>
+        <li><a href="gsc-tools.html">🎮 GSC Tools</a></li>
+      </ul>
+    </li>
+    <li><a href="advertise/">📢 Advertise</a></li>
+    <li><a href="https://t.me/@vsetls" target="_blank">📞 Support</a></li>
+  </ul>
+</nav>
+
+<main class="main">
+  <h1>DELIRIUM<span>RECORDS</span> <em>//</em></h1>
+  <p class="sub">Court dockets · business entities · SEC filings</p>
+
+  <div class="tabs">
+    <button class="active" data-mode="cases">Court Cases</button>
+    <button data-mode="entities">Business Entities</button>
+    <button data-mode="filings">SEC Filings</button>
+  </div>
+
+  <form onsubmit="run(event)">
+    <input id="q" placeholder="Party name, company, or case number" required>
+    <button type="submit">SEARCH</button>
+  </form>
+
+  <div id="out"></div>
+
+  <p class="note">
+    Sources: CourtListener (federal &amp; appellate dockets), OpenCorporates (corporate registries),
+    SEC EDGAR (public company filings). Filing-level results only.
+  </p>
+</main>
+
+<script>
+  const PROXY = "https://records.yourdomain.workers.dev";   // ← your Worker URL
+  let mode = "cases";
+
+  document.querySelectorAll(".tabs button").forEach(b => {
+    b.onclick = () => {
+      mode = b.dataset.mode;
+      document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("active", x === b));
+      document.getElementById("out").innerHTML = "";
+    };
+  });
+
+  const esc = s => String(s ?? "").replace(/[<>&"]/g,
+    c => ({ "<":"&lt;", ">":"&gt;", "&":"&amp;", '"':"&quot;" }[c]));
+
+  async function run(e) {
+    e.preventDefault();
+    const q = document.getElementById("q").value.trim();
+    const out = document.getElementById("out");
+    if (!q) return;
+    out.innerHTML = `<div class="count">searching</div>`;
+
+    try {
+      const r = await fetch(`${PROXY}/?type=${mode}&q=${encodeURIComponent(q)}`);
+      if (!r.ok) { out.innerHTML = `<div class="err">Upstream error ${r.status}</div>`; return; }
+      const d = await r.json();
+      out.innerHTML = mode === "cases"    ? renderCases(d)
+                    : mode === "entities" ? renderEntities(d)
+                    :                       renderFilings(d);
+    } catch (err) {
+      out.innerHTML = `<div class="err">Request failed: ${esc(err.message)}</div>`;
+    }
+  }
+
+  function table(head, rows, count) {
+    return `${count != null ? `<div class="count">${esc(count)} results</div>` : ""}
+      <table><thead><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr></thead>
+      <tbody>${rows || `<tr><td colspan="${head.length}">No results</td></tr>`}</tbody></table>`;
+  }
+
+  function renderCases(d) {
+    const rows = (d.results || []).map(r => `<tr>
+      <td>${esc(r.caseName)}</td>
+      <td>${esc(r.court)}</td>
+      <td>${esc(r.dateFiled)}</td>
+      <td><a href="https://www.courtlistener.com${esc(r.absolute_url)}" target="_blank" rel="noopener">docket</a></td>
+    </tr>`).join("");
+    return table(["Case","Court","Filed","Link"], rows, d.count);
+  }
+
+  function renderEntities(d) {
+    const rows = ((d.results || {}).companies || []).map(c => {
+      const o = c.company;
+      return `<tr>
+        <td>${esc(o.name)}</td>
+        <td>${esc(o.jurisdiction_code)}</td>
+        <td>${esc(o.company_number)}</td>
+        <td>${esc(o.current_status)}</td>
+        <td><a href="${esc(o.opencorporates_url)}" target="_blank" rel="noopener">profile</a></td>
+      </tr>`;
+    }).join("");
+    return table(["Entity","Jurisdiction","Number","Status","Link"], rows, d.total_count);
+  }
+
+  function renderFilings(d) {
+    const hits = ((d.hits || {}).hits || []).map(h => {
+      const s = h._source || {};
+      const acc = (s.adsh || "").replace(/-/g, "");
+      const cik = (s.ciks || [])[0] || "";
+      return `<tr>
+        <td>${esc((s.display_names || []).join(", "))}</td>
+        <td>${esc(s.form)}</td>
+        <td>${esc(s.file_date)}</td>
+        <td><a href="https://www.sec.gov/Archives/edgar/data/${esc(cik)}/${esc(acc)}" target="_blank" rel="noopener">filing</a></td>
+      </tr>`;
+    }).join("");
+    return table(["Filer","Form","Date","Link"], hits);
+  }
+</script>
+</body>
+</html>
