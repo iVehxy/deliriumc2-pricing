@@ -37,6 +37,7 @@
   .link-btn:hover { background: var(--purple); }
   .copy-btn { background: var(--red); color: #fff; border: none; border-radius: 6px; padding: 8px 14px; font-weight: 600; font-size: 0.75rem; cursor: pointer; letter-spacing: 1px; margin-top: 10px; display: none; }
   .copy-btn:hover { opacity: 0.85; }
+  .disclaimer { color: var(--muted); font-size: 0.75rem; margin-top: 15px; text-align: center; letter-spacing: 0.5px; }
   @media (max-width: 768px) { body { flex-direction: column; } .sidebar { width: 100%; height: auto; position: relative; padding: 20px; border-right: none; border-bottom: 1px solid var(--purple-soft); } .main-content { margin-left: 0; padding-top: 30px; } }
 </style>
 </head>
@@ -74,6 +75,7 @@
         <button class="tab-btn" onclick="openTab(event, 'subdomain')">Subdomain Finder</button>
         <button class="tab-btn" onclick="openTab(event, 'whois')">Whois</button>
         <button class="tab-btn" onclick="openTab(event, 'ipintel')">IP Intel</button>
+        <button class="tab-btn" onclick="openTab(event, 'courts')">Court Records</button>
       </div>
 
       <!-- Username Checker -->
@@ -143,6 +145,28 @@
         <div class="result-box" id="ipResult">IP info will appear here...</div>
         <button class="copy-btn" id="ipCopyBtn" onclick="copyBox('ipResult', this)">COPY</button>
       </div>
+
+      <!-- Court Records -->
+      <div id="courts" class="tab-content">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input type="text" id="courtName" placeholder="John Smith">
+        </div>
+        <div class="form-group">
+          <label class="form-label">State (2-letter, optional)</label>
+          <input type="text" id="courtState" placeholder="TX" maxlength="2" style="text-transform:uppercase">
+        </div>
+        <button class="btn" onclick="searchCourts()">Open Court Searches</button>
+        <div class="link-grid" id="courtLinks"></div>
+
+        <div class="form-group" style="margin-top:25px">
+          <label class="form-label">Live Search — CourtListener (case law only)</label>
+        </div>
+        <button class="btn" onclick="courtListenerSearch()">Search Case Law</button>
+        <div class="result-box" id="courtResult">Case results will appear here...</div>
+        <button class="copy-btn" id="courtCopyBtn" onclick="copyBox('courtResult', this)">COPY</button>
+        <p class="disclaimer">Public records only — accuracy not guaranteed. Not for employment, tenant, or credit screening (FCRA).</p>
+      </div>
     </div>
   </main>
 
@@ -168,12 +192,24 @@
       container.innerHTML = sites.map(s => `<a href="${s.url}${user}" target="_blank" class="link-btn">${s.name}</a>`).join('');
     }
 
-    // MAC LOOKUP (Simulated for frontend)
-    function lookupMAC() {
-      const mac = document.getElementById('macInput').value.toUpperCase();
+    // MAC LOOKUP (api.macvendors.com)
+    async function lookupMAC() {
+      const mac = document.getElementById('macInput').value.trim().toUpperCase();
       const result = document.getElementById('macResult');
-      if (!mac) return;
-      result.innerHTML = `<strong>MAC:</strong> ${mac}<br><strong>Vendor:</strong> Unknown (Frontend only simulation)<br><em>Note: Real MAC lookup requires a backend server.</em>`;
+      if (!mac) { result.textContent = 'Enter a MAC address.'; return; }
+      const prefix = mac.replace(/[^0-9A-F]/g, '').slice(0, 6).replace(/(..)/g, '$1:').slice(0, -1);
+      if (prefix.length !== 8) { result.textContent = 'Enter at least the first 3 octets (e.g. 00:1A:2B).'; return; }
+      result.textContent = 'Looking up vendor...';
+      try {
+        const r = await fetch(`https://api.macvendors.com/${prefix}`);
+        if (r.status === 404) { result.textContent = `MAC: ${mac}\nVendor: Not found.`; return; }
+        if (r.status === 429) { result.textContent = 'Rate limited by macvendors.com (1 lookup/sec). Wait a second and retry.'; return; }
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const vendor = await r.text();
+        result.textContent = `MAC: ${mac}\nPrefix: ${prefix}\nVendor: ${vendor}`;
+      } catch (e) {
+        result.textContent = 'Request failed: ' + e.message;
+      }
     }
 
     // EMAIL HEADER ANALYZER
@@ -296,6 +332,61 @@
         copyBtn.style.display = 'inline-block';
       } catch (e) {
         result.textContent = 'Request failed: ' + e.message;
+      }
+    }
+
+    // COURT RECORDS — link grid into public court search engines
+    function searchCourts() {
+      const name = document.getElementById('courtName').value.trim();
+      const state = document.getElementById('courtState').value.trim().toUpperCase();
+      const container = document.getElementById('courtLinks');
+      if (!name) { container.innerHTML = ''; return; }
+      const q = encodeURIComponent(name);
+      const sites = [
+        { name: 'CourtListener', url: `https://www.courtlistener.com/?q=${q}${state ? '&court=' + state.toLowerCase() : ''}` },
+        { name: 'UniCourt', url: `https://unicourt.com/search/${q}` },
+        { name: 'Trellis', url: `https://trellis.law/search?q=${q}` },
+        { name: 'Docket Alarm', url: `https://www.docketalarm.com/search/?q=${q}` },
+        { name: 'Judyrecords', url: `https://www.judyrecords.com/search/?query=${q}` },
+        { name: 'PACER', url: `https://pcl.uscourts.gov/pcl/pages/search.jsf` },
+        { name: 'BOP Inmates', url: `https://www.bop.gov/inmateloc/` },
+        { name: 'NSOPW', url: `https://www.nsopw.gov/` },
+        { name: 'VINELink', url: `https://vinelink.com/` },
+        { name: 'BlackBookOnline', url: `https://www.blackbookonline.info/` },
+        { name: 'Google: court records', url: `https://www.google.com/search?q=${q}+court+records${state ? '+' + state : ''}` },
+        { name: 'Google: mugshot', url: `https://www.google.com/search?q=${q}+mugshot+arrest` }
+      ];
+      container.innerHTML = sites.map(s => `<a href="${s.url}" target="_blank" rel="noopener" class="link-btn">${s.name}</a>`).join('');
+    }
+
+    // COURT RECORDS — live CourtListener search (anonymous, tight rate limits)
+    async function courtListenerSearch() {
+      const name = document.getElementById('courtName').value.trim();
+      const result = document.getElementById('courtResult');
+      const copyBtn = document.getElementById('courtCopyBtn');
+      copyBtn.style.display = 'none';
+      if (!name) { result.textContent = 'Enter a name first.'; return; }
+      result.textContent = 'Searching CourtListener...';
+      try {
+        const r = await fetch(`https://www.courtlistener.com/api/rest/v4/search/?q=${encodeURIComponent(name)}&type=o`);
+        if (r.status === 401 || r.status === 403) {
+          result.textContent = 'CourtListener requires an API token for this endpoint.\nGet a free token: https://www.courtlistener.com/help/api/rest/\nRate limits: 5/min, 50/hr, 125/day.';
+          return;
+        }
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const data = await r.json();
+        if (!data.results || !data.results.length) { result.textContent = 'No results.'; return; }
+        result.textContent = `Showing ${Math.min(data.results.length, 15)} of ${data.count} results:\n\n` +
+          data.results.slice(0, 15).map(r => {
+            const title = r.caseName || r.case_name || 'Untitled';
+            const court = r.court || (r.court_id ? r.court_id : '');
+            const date = r.dateFiled || r.date_filed || '';
+            const link = r.absolute_url ? 'https://www.courtlistener.com' + r.absolute_url : 'https://www.courtlistener.com/?q=' + encodeURIComponent(name);
+            return `${title}\n  ${court} ${date}\n  ${link}`;
+          }).join('\n\n');
+        copyBtn.style.display = 'inline-block';
+      } catch (e) {
+        result.textContent = 'Request failed: ' + e.message + '\nIf this is a CORS error, use the link buttons above instead.';
       }
     }
 
