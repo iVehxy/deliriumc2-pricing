@@ -1205,5 +1205,106 @@
       }
     });
   </script>
+
+<!-- DELIRIUM AI WIDGET -->
+<style>
+#delirium-ai-widget{position:fixed;right:20px;bottom:95px;z-index:1101;font-family:Arial,sans-serif}
+#delirium-ai-toggle{width:58px;height:58px;border:1px solid #bd55ff;border-radius:50%;background:linear-gradient(135deg,#7000b8,#ff003c);color:white;font-size:23px;cursor:pointer;box-shadow:0 0 20px #9d00ff66}
+#delirium-ai-panel{display:none;position:absolute;right:0;bottom:70px;width:min(350px,calc(100vw - 30px));height: min(480px,calc(100dvh - 150px));background:#11001c;border:1px solid #9d00ff;border-radius:14px;overflow:hidden;box-shadow:0 0 25px #9d00ff55;color:white}
+#delirium-ai-panel.open{display:flex;flex-direction:column}
+#delirium-ai-head{padding:14px;background:#0a0012;border-bottom:1px solid #42105c;display:flex;justify-content:space-between;align-items:center}
+#delirium-ai-head strong{color:#d99aff}
+#delirium-ai-close{background:none;border:0;color:white;font-size:22px;cursor:pointer}
+#delirium-ai-messages{padding:12px;flex:1;overflow-y:auto;font-size:14px;line-height:1.5}
+.delirium-ai-msg{padding:10px 12px;border-radius:10px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.delirium-ai-user{background:#321044;margin-left:28px}
+.delirium-ai-bot{background:#200b2d;margin-right:18px}
+#delirium-ai-form{display:flex;gap:7px;padding:10px;border-top:1px solid #42105c}
+#delirium-ai-input{min-width:0;flex:1;background:#08000e;border:1px solid #572078;border-radius:8px;padding:11px;color:white;outline:none}
+#delirium-ai-send{background:#9d00ff;color:white;border:0;border-radius:8px;padding:0 15px;cursor:pointer}
+#delirium-ai-send:disabled{opacity:.5}
+</style>
+
+<div id="delirium-ai-widget">
+  <section id="delirium-ai-panel" aria-label="DELIRIUM AI chat">
+    <header id="delirium-ai-head">
+      <strong>✦ DELIRIUM AI</strong>
+      <button id="delirium-ai-close" type="button" aria-label="Close chat">×</button>
+    </header>
+    <div id="delirium-ai-messages" aria-live="polite">
+      <div class="delirium-ai-msg delirium-ai-bot">Welcome to DELIRIUM AI. How can I help?</div>
+    </div>
+    <form id="delirium-ai-form">
+      <input id="delirium-ai-input" placeholder="Ask something..." autocomplete="off" maxlength="4000" required>
+      <button id="delirium-ai-send" type="submit">Send</button>
+    </form>
+  </section>
+  <button id="delirium-ai-toggle" type="button" aria-label="Open DELIRIUM AI">✦</button>
+</div>
+
+<script>
+(() => {
+  const panel = document.getElementById('delirium-ai-panel');
+  const toggle = document.getElementById('delirium-ai-toggle');
+  const close = document.getElementById('delirium-ai-close');
+  const form = document.getElementById('delirium-ai-form');
+  const input = document.getElementById('delirium-ai-input');
+  const messages = document.getElementById('delirium-ai-messages');
+  const send = document.getElementById('delirium-ai-send');
+  const history = [];
+
+  function addMessage(text, who) {
+    const item = document.createElement('div');
+    item.className = 'delirium-ai-msg ' + (who === 'user' ? 'delirium-ai-user' : 'delirium-ai-bot');
+    item.textContent = text;
+    messages.appendChild(item);
+    messages.scrollTop = messages.scrollHeight;
+    return item;
+  }
+
+  function setOpen(open) {
+    panel.classList.toggle('open', open);
+    toggle.style.display = open ? 'none' : 'block';
+    if (open) input.focus();
+  }
+
+  toggle.addEventListener('click', () => setOpen(true));
+  close.addEventListener('click', () => setOpen(false));
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const prompt = input.value.trim();
+    if (!prompt || send.disabled) return;
+
+    addMessage(prompt, 'user');
+    history.push({role: 'user', content: prompt});
+    input.value = '';
+    send.disabled = true;
+    const waiting = addMessage('Thinking...', 'bot');
+
+    try {
+      const response = await fetch('https://ai.deliriums.xyz/api/chat', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({messages: history})
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Request failed');
+      if (typeof data.reply !== 'string') throw new Error('Invalid server response');
+      waiting.textContent = data.reply;
+      history.push({role: 'assistant', content: data.reply});
+      while (history.length > 12) history.shift();
+    } catch (error) {
+      waiting.textContent = 'Sorry, I could not reach DELIRIUM AI. Please try again.';
+      history.pop();
+    } finally {
+      send.disabled = false;
+      input.focus();
+    }
+  });
+})();
+</script>
+<!-- END DELIRIUM AI WIDGET -->
+
 </body>
 </html>
