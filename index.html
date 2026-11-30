@@ -1254,7 +1254,6 @@
   const send = document.getElementById('delirium-ai-send');
 
   const history = [];
-  let builderAuthenticated = false;
 
   function addMessage(text, who) {
     const item = document.createElement('div');
@@ -1272,54 +1271,19 @@
     if (open) input.focus();
   }
 
-  async function loginBuilder() {
-    const password = window.prompt('Enter your DELIRIUM Builder Key:');
-    if (!password) return false;
-
-    const response = await fetch(API + '/api/session', {
-      method: 'POST',
-      credentials: 'include',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({password})
-    });
-
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || 'Builder login failed');
-
-    builderAuthenticated = true;
-    return true;
-  }
-
   async function buildProject(prompt, waiting) {
-    if (!builderAuthenticated && !(await loginBuilder())) {
-      waiting.textContent = 'Builder login cancelled.';
-      return;
-    }
-
-    let response = await fetch(API + '/api/build', {
+    const response = await fetch(API + '/api/build', {
       method: 'POST',
-      credentials: 'include',
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({prompt})
     });
 
-    if (response.status === 401) {
-      builderAuthenticated = false;
-      if (!(await loginBuilder())) {
-        waiting.textContent = 'Builder login cancelled.';
-        return;
-      }
+    const data = await response.json();
 
-      response = await fetch(API + '/api/build', {
-        method: 'POST',
-        credentials: 'include',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({prompt})
-      });
+    if (!response.ok) {
+      throw new Error(data.error || 'Project generation failed');
     }
 
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || 'Project generation failed');
     if (!data.project || !data.project.id) {
       throw new Error('Invalid project information returned by server.');
     }
@@ -1329,7 +1293,6 @@
 
     const downloadResponse = await fetch(API + '/api/download', {
       method: 'POST',
-      credentials: 'include',
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({project_id: data.project.id})
     });
