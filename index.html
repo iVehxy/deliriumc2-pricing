@@ -20,7 +20,9 @@
     --line: rgba(255, 255, 255, 0.06);
   }
 
-  * { box-sizing: border-box; }
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
 
   body {
     background-color: var(--bg);
@@ -33,161 +35,516 @@
 
   /* SIDEBAR STYLES */
   .sidebar {
-    width: 250px; background-color: var(--sidebar);
+    width: 250px;
+    background-color: var(--sidebar);
     border-right: 1px solid var(--purple-soft);
-    padding: 30px 20px; display: flex; flex-direction: column;
-    position: fixed; height: 100vh; overflow-y: auto;
+    padding: 30px 20px 50px;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    height: 100vh;
+    overflow-y: auto;
+    z-index: 200;
   }
 
   .sidebar-logo {
-    font-size: 1.5rem; font-weight: 800; letter-spacing: 2px;
-    margin-bottom: 40px; text-decoration: none; color: var(--text);
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 36px;
+    text-decoration: none;
+    color: var(--text);
   }
   .sidebar-logo span { color: var(--purple); }
   .sidebar-logo em { font-style: normal; color: var(--red); }
 
   .sidebar-menu { list-style: none; padding: 0; margin: 0; }
-  .sidebar-menu li { margin-bottom: 10px; }
-  .sidebar-menu a {
-    color: var(--muted); text-decoration: none; font-weight: 600; font-size: 0.9rem;
-    display: block; padding: 12px 15px; border-radius: 8px; transition: 0.2s;
+  .sidebar-menu li { margin-bottom: 8px; }
+  .sidebar-menu > li > a {
+    color: var(--muted);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 14px;
+    border-radius: 8px;
+    transition: 0.2s;
     border-left: 3px solid transparent;
   }
-  .sidebar-menu a:hover, .sidebar-menu a.active {
-    background: rgba(157, 0, 255, 0.1); color: var(--text); border-left-color: var(--purple);
+  .sidebar-menu > li > a:hover,
+  .sidebar-menu > li > a.active {
+    background: rgba(157, 0, 255, 0.12);
+    color: var(--text);
+    border-left-color: var(--purple);
   }
-  .dropdown-menu { list-style: none; padding: 0; margin: 5px 0 0 15px; display: none; }
+
+  .dropdown-menu {
+    list-style: none;
+    padding: 0;
+    margin: 6px 0 6px 14px;
+    display: none;
+  }
   .dropdown-menu.active { display: block; }
-  .dropdown-menu a { font-size: 0.85rem; padding: 8px 15px; border-left: 2px solid var(--purple-soft); }
+  .dropdown-menu a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.84rem;
+    font-weight: 500;
+    display: block;
+    padding: 7px 12px;
+    border-radius: 6px;
+    border-left: 2px solid var(--purple-soft);
+    transition: 0.2s;
+  }
+  .dropdown-menu a:hover {
+    color: var(--text);
+    background: rgba(157, 0, 255, 0.08);
+    border-left-color: var(--purple);
+  }
 
   /* MAIN CONTENT */
   .main-content {
-    margin-left: 250px; padding: 50px 20px 100px; flex: 1;
-    display: flex; flex-direction: column; align-items: center;
+    margin-left: 250px;
+    padding: 50px 24px 110px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     background-image:
-      radial-gradient(circle at 15% 10%, rgba(157, 0, 255, 0.10), transparent 30%),
-      radial-gradient(circle at 85% 90%, rgba(255, 0, 60, 0.10), transparent 30%);
+      radial-gradient(circle at 15% 10%, rgba(157, 0, 255, 0.11), transparent 32%),
+      radial-gradient(circle at 85% 90%, rgba(255, 0, 60, 0.10), transparent 32%);
   }
 
   .page-title {
-    font-size: clamp(2rem, 6vw, 3rem); font-weight: 800;
-    margin: 0 0 8px; text-align: center; letter-spacing: 3px;
+    font-size: clamp(2rem, 6vw, 3rem);
+    font-weight: 800;
+    margin: 0 0 8px;
+    text-align: center;
+    letter-spacing: 3px;
   }
   .page-title span { color: var(--purple); text-shadow: 0 0 20px rgba(157,0,255,0.6); }
   .page-title em { font-style: normal; color: var(--red); text-shadow: 0 0 20px rgba(255,0,60,0.6); }
-  .subtitle { color: var(--muted); letter-spacing: 4px; font-size: 0.8rem; margin: 0 0 50px; text-transform: uppercase; }
+  .subtitle {
+    color: var(--muted);
+    letter-spacing: 4px;
+    font-size: 0.8rem;
+    margin: 0 0 32px;
+    text-transform: uppercase;
+    text-align: center;
+  }
+
+  /* FILTER & SEARCH CONTROLS */
+  .controls-bar {
+    width: 100%;
+    max-width: 1200px;
+    background: rgba(17, 0, 28, 0.75);
+    border: 1px solid var(--purple-soft);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .filter-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .filter-btn {
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--muted);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .filter-btn:hover {
+    color: var(--text);
+    border-color: var(--purple-soft);
+  }
+  .filter-btn.active {
+    background: var(--purple);
+    color: var(--text);
+    border-color: var(--purple);
+    box-shadow: 0 0 14px rgba(157, 0, 255, 0.35);
+  }
+
+  .search-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 220px;
+    max-width: 340px;
+  }
+
+  .search-input {
+    width: 100%;
+    background: rgba(5, 0, 8, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    padding: 9px 12px;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    outline: none;
+    transition: 0.2s;
+  }
+  .search-input:focus {
+    border-color: var(--purple);
+    box-shadow: 0 0 0 2px rgba(157, 0, 255, 0.2);
+  }
+  .search-input::placeholder { color: var(--muted); }
+
+  .reset-btn {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+    white-space: nowrap;
+  }
+  .reset-btn:hover {
+    color: var(--text);
+    border-color: var(--red);
+  }
+
+  /* SECTIONS & CARDS */
+  .plan-section {
+    width: 100%;
+    max-width: 1200px;
+  }
+  .plan-section.hidden { display: none; }
 
   .section-title {
-    width: 100%; max-width: 1200px; margin: 40px 0 20px;
-    font-size: 1.1rem; letter-spacing: 3px; text-transform: uppercase;
-    color: var(--purple); border-bottom: 1px solid var(--purple-soft); padding-bottom: 10px;
+    width: 100%;
+    margin: 28px 0 18px;
+    font-size: 1.05rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--purple);
+    border-bottom: 1px solid var(--purple-soft);
+    padding-bottom: 10px;
   }
-  .section-title.red { color: var(--red); border-color: var(--red-soft); }
 
   .grid {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 22px; max-width: 1200px; width: 100%;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 22px;
+    width: 100%;
   }
 
   .card {
-    background: var(--card); border: 1px solid var(--purple-soft); border-radius: 16px;
-    padding: 26px; position: relative; transition: 0.25s ease;
+    background: var(--card);
+    border: 1px solid var(--purple-soft);
+    border-radius: 16px;
+    padding: 26px;
+    position: relative;
+    transition: 0.25s ease;
     box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
   }
-  .card:hover { transform: translateY(-4px); border-color: var(--red); box-shadow: 0 0 24px rgba(255,0,60,0.18); }
-  .card.vip { border-color: var(--red); box-shadow: 0 0 18px rgba(255,0,60,0.15); }
+  .card.hidden { display: none; }
+  .card:hover {
+    transform: translateY(-4px);
+    border-color: var(--red);
+    box-shadow: 0 0 24px rgba(255,0,60,0.18);
+  }
+  .card.vip {
+    border-color: var(--red);
+    box-shadow: 0 0 18px rgba(255,0,60,0.15);
+  }
+
+  .badge {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: rgba(157, 0, 255, 0.16);
+    color: #d699ff;
+    border: 1px solid rgba(157, 0, 255, 0.35);
+  }
+  .badge.hot {
+    background: rgba(255, 0, 60, 0.16);
+    color: #ff7a98;
+    border-color: rgba(255, 0, 60, 0.4);
+  }
 
   .price { font-size: 2.8rem; font-weight: 800; margin: 0; line-height: 1; }
-  .plan-name { color: var(--muted); font-size: 0.78rem; letter-spacing: 2px; text-transform: uppercase; margin: 6px 0 20px; }
-  .features { list-style: none; padding: 18px 0 0; margin: 0 0 22px; border-top: 1px solid var(--line); }
-  .features li { display: flex; justify-content: space-between; font-size: 0.92rem; margin-bottom: 10px; color: var(--text); }
+  .plan-name {
+    color: var(--muted);
+    font-size: 0.78rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin: 6px 0 20px;
+  }
+  .features {
+    list-style: none;
+    padding: 18px 0 0;
+    margin: 0 0 22px;
+    border-top: 1px solid var(--line);
+  }
+  .features li {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.92rem;
+    margin-bottom: 10px;
+    color: var(--text);
+  }
+  .features li:last-child { margin-bottom: 0; }
   .features span { color: var(--purple); font-weight: 600; }
   .features span.red { color: var(--red); }
 
   .pay-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .pay-btn {
-    display: flex; align-items: center; justify-content: center; gap: 6px;
-    padding: 11px 6px; border-radius: 8px; text-decoration: none;
-    font-weight: 600; font-size: 0.8rem; color: #fff; border: 1px solid transparent;
-    transition: 0.2s; background: rgba(157,0,255,0.12); border-color: rgba(157,0,255,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 11px 6px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 0.8rem;
+    color: #fff;
+    border: 1px solid rgba(157,0,255,0.4);
+    transition: 0.2s;
+    background: rgba(157,0,255,0.12);
+    cursor: pointer;
   }
   .pay-btn:hover { background: var(--purple); }
-  .pay-btn.btc { background: rgba(255,0,60,0.10); border-color: rgba(255,0,60,0.4); }
+  .pay-btn.btc {
+    background: rgba(255,0,60,0.10);
+    border-color: rgba(255,0,60,0.4);
+  }
   .pay-btn.btc:hover { background: var(--red); }
 
-  .btc-box {
-    max-width: 1200px; width: 100%; background: var(--card);
-    border: 1px solid var(--red); border-radius: 16px; padding: 26px;
-    margin-top: 50px; text-align: center; box-shadow: 0 0 22px rgba(255,0,60,0.15);
+  .empty-state {
+    width: 100%;
+    max-width: 1200px;
+    display: none;
+    text-align: center;
+    padding: 44px 20px;
+    background: var(--card);
+    border: 1px dashed var(--purple-soft);
+    border-radius: 16px;
+    color: var(--muted);
+    margin-top: 20px;
   }
-  .btc-box h3 { margin: 0 0 8px; color: var(--red); letter-spacing: 2px; text-transform: uppercase; font-size: 1rem; }
+  .empty-state.visible { display: block; }
+
+  /* BTC BOX */
+  .btc-box {
+    max-width: 1200px;
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--red);
+    border-radius: 16px;
+    padding: 26px;
+    margin-top: 50px;
+    text-align: center;
+    box-shadow: 0 0 22px rgba(255,0,60,0.15);
+    transition: 0.25s;
+  }
+  .btc-box.highlight {
+    box-shadow: 0 0 36px rgba(255,0,60,0.45);
+    transform: translateY(-2px);
+  }
+  .btc-box h3 {
+    margin: 0 0 8px;
+    color: var(--red);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-size: 1rem;
+  }
   .btc-box p { color: var(--muted); font-size: 0.85rem; margin: 0 0 18px; }
   .btc-addr {
-    display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
-    font-family: 'JetBrains Mono', monospace; font-size: 0.9rem;
-    background: rgba(0,0,0,0.4); border: 1px solid rgba(255,0,60,0.3);
-    border-radius: 10px; padding: 14px 18px; word-break: break-all;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.9rem;
+    background: rgba(0,0,0,0.4);
+    border: 1px solid rgba(255,0,60,0.3);
+    border-radius: 10px;
+    padding: 14px 18px;
+    word-break: break-all;
   }
   .btc-addr code { color: #fff; user-select: all; }
-  .copy-btn { background: var(--red); color: #fff; border: none; border-radius: 6px; padding: 8px 14px; font-weight: 600; font-size: 0.75rem; cursor: pointer; letter-spacing: 1px; }
+  .copy-btn {
+    background: var(--red);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 14px;
+    font-weight: 600;
+    font-size: 0.75rem;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: 0.2s;
+  }
   .copy-btn:hover { opacity: 0.85; }
 
-  footer { margin-top: 60px; color: var(--muted); font-size: 0.75rem; letter-spacing: 2px; text-align: center; }
+  footer {
+    margin-top: 60px;
+    color: var(--muted);
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    text-align: center;
+  }
 
-  /* ADVERTISEMENT MODAL STYLES */
-  .ad-modal-overlay {
-    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-    background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(5px);
-    display: flex; align-items: center; justify-content: center;
-    z-index: 9999; opacity: 0; pointer-events: none; transition: 0.3s;
+  /* MODALS (AD & CHECKOUT) */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(5px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    opacity: 0;
+    pointer-events: none;
+    transition: 0.25s;
+    padding: 16px;
   }
-  .ad-modal-overlay.active { opacity: 1; pointer-events: auto; }
-  
-  .ad-modal-content {
-    background: #11001c; border: 1px solid var(--purple);
-    border-radius: 16px; padding: 30px; width: 90%; max-width: 500px;
-    text-align: center; box-shadow: 0 0 40px rgba(157, 0, 255, 0.3);
-    position: relative;
+  .modal-overlay.active { opacity: 1; pointer-events: auto; }
+
+  .modal-content {
+    background: #11001c;
+    border: 1px solid var(--purple);
+    border-radius: 16px;
+    padding: 28px;
+    width: 100%;
+    max-width: 480px;
+    text-align: center;
+    box-shadow: 0 0 40px rgba(157, 0, 255, 0.3);
   }
-  
-  .ad-modal-title {
-    color: var(--text); font-size: 1.2rem; font-weight: 800;
-    letter-spacing: 2px; margin-bottom: 20px; text-transform: uppercase;
+
+  .modal-title {
+    color: var(--text);
+    font-size: 1.15rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin: 0 0 18px;
+    text-transform: uppercase;
   }
 
   .ad-banner {
-    display: block; width: 100%; max-height: 120px; object-fit: cover;
-    border-radius: 8px; margin-bottom: 15px;
-    transition: transform 0.2s; border: 1px solid rgba(255,255,255,0.1);
+    display: block;
+    width: 100%;
+    max-height: 120px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-bottom: 14px;
+    transition: transform 0.2s;
+    border: 1px solid rgba(255,255,255,0.1);
   }
   .ad-banner:hover { transform: scale(1.02); border-color: var(--red); }
 
-  .close-ad-btn {
-    background: transparent; color: var(--muted); border: 1px solid var(--muted);
-    padding: 10px 20px; border-radius: 8px; cursor: pointer; margin-top: 15px;
-    font-weight: 600; transition: 0.2s; width: 100%;
+  .checkout-summary {
+    background: rgba(5, 0, 8, 0.7);
+    border: 1px solid var(--purple-soft);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 18px;
+    text-align: left;
   }
-  .close-ad-btn:hover { color: #fff; border-color: #fff; }
+  .checkout-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+  }
+  .checkout-row:last-child { margin-bottom: 0; }
+  .checkout-label { color: var(--muted); }
+  .checkout-val { font-weight: 700; color: var(--text); }
+  .checkout-price { color: var(--purple); font-family: 'JetBrains Mono', monospace; }
 
-  /* FLOATING MUSIC PLAYER STYLES */
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .primary-modal-btn {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    background: var(--purple);
+    color: #fff;
+    border: none;
+    padding: 11px 16px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .primary-modal-btn:hover { background: var(--red); }
+
+  .close-modal-btn {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--muted);
+    padding: 11px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.85rem;
+    transition: 0.2s;
+  }
+  .close-modal-btn:hover { color: #fff; border-color: #fff; }
+  .ad-modal-close { width: 100%; margin-top: 12px; }
+
+  /* FLOATING MUSIC PLAYER */
   .floating-player {
     position: fixed;
     bottom: 20px;
     right: 20px;
-    background: rgba(17, 0, 28, 0.9);
+    background: rgba(17, 0, 28, 0.92);
     backdrop-filter: blur(10px);
     border: 1px solid var(--purple-soft);
     border-radius: 50px;
     padding: 10px 20px;
     display: flex;
     align-items: center;
-    gap: 15px;
+    gap: 14px;
     box-shadow: 0 5px 20px rgba(0,0,0,0.5), 0 0 15px rgba(157, 0, 255, 0.15);
     z-index: 1000;
     transition: 0.3s;
   }
-  .floating-player:hover { border-color: var(--purple); box-shadow: 0 5px 20px rgba(0,0,0,0.5), 0 0 20px rgba(157, 0, 255, 0.3); }
-  
+  .floating-player:hover {
+    border-color: var(--purple);
+    box-shadow: 0 5px 20px rgba(0,0,0,0.5), 0 0 20px rgba(157, 0, 255, 0.3);
+  }
+
   .floating-player button {
     background: var(--purple);
     color: #fff;
@@ -205,51 +562,71 @@
   }
   .floating-player button:hover { background: var(--red); transform: scale(1.05); }
   .floating-player button.playing { background: var(--red); }
-  
+
   .player-info {
     display: flex;
     flex-direction: column;
     justify-content: center;
-    min-width: 120px;
+    min-width: 135px;
   }
-  
+
+  .player-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+
   .song-title {
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     font-weight: 600;
     color: var(--text);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    margin-bottom: 4px;
     font-family: 'JetBrains Mono', monospace;
   }
-  
+
+  .time-readout {
+    font-size: 0.68rem;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    flex-shrink: 0;
+  }
+
   .progress-container {
     width: 100%;
-    height: 4px;
+    height: 5px;
     background: rgba(255, 255, 255, 0.1);
-    border-radius: 2px;
+    border-radius: 3px;
     overflow: hidden;
-    position: relative;
+    cursor: pointer;
   }
-  
+
   .progress-bar {
     height: 100%;
     background: var(--purple);
     width: 0%;
-    border-radius: 2px;
+    border-radius: 3px;
     transition: width 0.1s linear;
     box-shadow: 0 0 8px var(--purple);
   }
 
   @media (max-width: 768px) {
     body { flex-direction: column; }
-    .sidebar { width: 100%; height: auto; position: relative; padding: 20px; border-right: none; border-bottom: 1px solid var(--purple-soft); }
+    .sidebar {
+      width: 100%;
+      height: auto;
+      position: relative;
+      padding: 20px;
+      border-right: none;
+      border-bottom: 1px solid var(--purple-soft);
+    }
     .main-content { margin-left: 0; padding-top: 30px; }
-    
     .floating-player { bottom: 15px; right: 15px; padding: 8px 15px; }
     .floating-player button { width: 30px; height: 30px; font-size: 0.8rem; }
-    .player-info { min-width: 100px; }
+    .player-info { min-width: 110px; }
     .song-title { font-size: 0.7rem; }
   }
 </style>
@@ -257,29 +634,53 @@
 <body>
 
   <!-- ADVERTISEMENT POPUP -->
-  <div class="ad-modal-overlay" id="adModal">
-    <div class="ad-modal-content">
-      <div class="ad-modal-title">ADVERTISEMENTS</div>
-      
-      <a href="https://elevate-network.xyz/login" target="_blank">
+  <div class="modal-overlay" id="adModal" role="dialog" aria-modal="true" aria-labelledby="adModalTitle">
+    <div class="modal-content">
+      <div class="modal-title" id="adModalTitle">ADVERTISEMENTS</div>
+
+      <a href="https://elevate-network.xyz/login" target="_blank" rel="noopener noreferrer">
         <img src="https://i.imgur.com/NsRg0f2.gif" alt="Elevate Network" class="ad-banner">
       </a>
-      
-      <a href="https://your-ad-link.com" target="_blank">
-        <img src="YOUR_SECOND_GIF_LINK.gif" alt="Ad 2" class="ad-banner">
-      </a>
 
-      <button class="close-ad-btn" onclick="closeAd()">Close</button>
+      <button type="button" class="close-modal-btn ad-modal-close" onclick="closeAd()">Close</button>
+    </div>
+  </div>
+
+  <!-- CHECKOUT CONFIRMATION MODAL -->
+  <div class="modal-overlay" id="checkoutModal" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
+    <div class="modal-content">
+      <div class="modal-title" id="checkoutTitle">CONFIRM PAYMENT</div>
+      <div class="checkout-summary">
+        <div class="checkout-row">
+          <span class="checkout-label">Plan</span>
+          <span class="checkout-val" id="coPlanName">-</span>
+        </div>
+        <div class="checkout-row">
+          <span class="checkout-label">Amount</span>
+          <span class="checkout-val checkout-price" id="coPlanPrice">-</span>
+        </div>
+        <div class="checkout-row">
+          <span class="checkout-label">Method</span>
+          <span class="checkout-val" id="coMethod">-</span>
+        </div>
+      </div>
+      <p style="color: var(--muted); font-size: 0.82rem; margin: 0;">
+        Send the exact amount and keep your transaction receipt ready if contacting support on Telegram.
+      </p>
+      <div class="modal-actions">
+        <button type="button" class="close-modal-btn" onclick="closeCheckout()">Cancel</button>
+        <a href="#" id="coProceedLink" target="_blank" rel="noopener noreferrer" class="primary-modal-btn" onclick="closeCheckout()">Continue</a>
+      </div>
     </div>
   </div>
 
   <!-- SIDEBAR NAVIGATION -->
-  <nav class="sidebar">
+  <nav class="sidebar" aria-label="Main Navigation">
     <a href="./" class="sidebar-logo">DELIRIUM<span>C2</span> <em>//</em></a>
     <ul class="sidebar-menu">
       <li><a href="./" class="active">💰 Pricing Plans</a></li>
       <li>
-        <a href="#" onclick="toggleDropdown(event)">🛠️ Tools ▾</a>
+        <a href="#" onclick="toggleDropdown(event)" aria-expanded="true">🛠️ Tools <span>▾</span></a>
         <ul class="dropdown-menu active" id="toolsDropdown">
           <li><a href="ping/">IP Pinger</a></li>
           <li><a href="gradient.html">🎨 Gradient Tool</a></li>
@@ -296,7 +697,7 @@
         </ul>
       </li>
       <li><a href="advertise/">📢 Advertise</a></li>
-      <li><a href="https://t.me/@vsetls" target="_blank">📞 Support</a></li>
+      <li><a href="https://t.me/@vsetls" target="_blank" rel="noopener noreferrer">📞 Support</a></li>
     </ul>
   </nav>
 
@@ -305,230 +706,313 @@
     <h1 class="page-title">DELIRIUM<span>C2</span> <em>//</em> PLANS</h1>
     <p class="subtitle">Choose your plan</p>
 
-    <h2 class="section-title">Core Plans</h2>
-    <div class="grid">
-      <div class="card">
-        <h2 class="price">$10</h2>
-        <div class="plan-name">Basic</div>
-        <ul class="features"><li>Concurrents <span>1</span></li><li>Duration <span>60s</span></li></ul>
-        <div class="pay-grid">
-          <a href="https://cash.app/$vsetls/10" class="pay-btn">Cash App</a>
-          <a href="https://paypal.me/emcinte/10" class="pay-btn">PayPal</a>
-          <a href="https://venmo.com/u/vsetls?txn=pay&amount=10&note=Basic" class="pay-btn">Venmo</a>
-          <a href="#btc" class="pay-btn btc">BTC</a>
-        </div>
+    <!-- FILTER & SEARCH BAR -->
+    <div class="controls-bar">
+      <div class="filter-tabs" role="group" aria-label="Filter plans by category">
+        <button type="button" class="filter-btn active" data-category="all">All</button>
+        <button type="button" class="filter-btn" data-category="core">Core</button>
+        <button type="button" class="filter-btn" data-category="addons">Addons</button>
+        <button type="button" class="filter-btn" data-category="raw">Raw</button>
+        <button type="button" class="filter-btn" data-category="api">API</button>
+        <button type="button" class="filter-btn" data-category="vpn">VPN</button>
       </div>
-      <div class="card">
-        <h2 class="price">$20</h2>
-        <div class="plan-name">Pro</div>
-        <ul class="features"><li>Concurrents <span>2</span></li><li>Duration <span>100s</span></li></ul>
-        <div class="pay-grid">
-          <a href="https://cash.app/$vsetls/20" class="pay-btn">Cash App</a>
-          <a href="https://paypal.me/emcinte/20" class="pay-btn">PayPal</a>
-          <a href="https://venmo.com/u/vsetls?txn=pay&amount=20&note=Pro" class="pay-btn">Venmo</a>
-          <a href="#btc" class="pay-btn btc">BTC</a>
-        </div>
-      </div>
-      <div class="card">
-        <h2 class="price">$30</h2>
-        <div class="plan-name">Elite</div>
-        <ul class="features"><li>Concurrents <span>3</span></li><li>Duration <span>120s</span></li></ul>
-        <div class="pay-grid">
-          <a href="https://cash.app/$vsetls/30" class="pay-btn">Cash App</a>
-          <a href="https://paypal.me/emcinte/30" class="pay-btn">PayPal</a>
-          <a href="https://venmo.com/u/vsetls?txn=pay&amount=30&note=Elite" class="pay-btn">Venmo</a>
-          <a href="#btc" class="pay-btn btc">BTC</a>
-        </div>
-      </div>
-      <div class="card vip">
-        <h2 class="price">$30</h2>
-        <div class="plan-name">VIP Plan</div>
-        <ul class="features"><li>Concurrents <span>1</span></li><li>Duration <span>60s</span></li><li>VIP <span class="red">TRUE</span></li></ul>
-        <div class="pay-grid">
-          <a href="https://cash.app/$vsetls/30" class="pay-btn">Cash App</a>
-          <a href="https://paypal.me/emcinte/30" class="pay-btn">PayPal</a>
-          <a href="https://venmo.com/u/vsetls?txn=pay&amount=30&note=VIP" class="pay-btn">Venmo</a>
-          <a href="#btc" class="pay-btn btc">BTC</a>
-        </div>
+
+      <div class="search-wrap">
+        <input
+          type="search"
+          id="planSearch"
+          class="search-input"
+          placeholder="Search plan, price, or feature..."
+          aria-label="Search plans"
+        >
+        <button type="button" class="reset-btn" id="resetFiltersBtn">Reset</button>
       </div>
     </div>
 
-    <h2 class="section-title">Addons & Special</h2>
-    <div class="grid">
-      <div class="card">
-        <h2 class="price">$10</h2>
-        <div class="plan-name">HH Addon</div>
-        <ul class="features"><li>Concurrents <span>1</span></li><li>Duration <span>86400s</span></li></ul>
-        <div class="pay-grid">
-          <a href="https://cash.app/$vsetls/10" class="pay-btn">Cash App</a>
-          <a href="https://paypal.me/emcinte/10" class="pay-btn">PayPal</a>
-          <a href="https://venmo.com/u/vsetls?txn=pay&amount=10&note=HH" class="pay-btn">Venmo</a>
-          <a href="#btc" class="pay-btn btc">BTC</a>
+    <!-- CORE PLANS -->
+    <section class="plan-section" data-category="core">
+      <h2 class="section-title">Core Plans</h2>
+      <div class="grid">
+        <div class="card" data-category="core" data-plan="Basic" data-price="$10">
+          <div>
+            <h2 class="price">$10</h2>
+            <div class="plan-name">Basic</div>
+            <ul class="features"><li>Concurrents <span>1</span></li><li>Duration <span>60s</span></li></ul>
+          </div>
+          <div class="pay-grid">
+            <button type="button" class="pay-btn" data-method="Cash App" data-href="https://cash.app/$vsetls/10">Cash App</button>
+            <button type="button" class="pay-btn" data-method="PayPal" data-href="https://paypal.me/emcinte/10">PayPal</button>
+            <button type="button" class="pay-btn" data-method="Venmo" data-href="https://venmo.com/u/vsetls?txn=pay&amount=10&note=Basic">Venmo</button>
+            <a href="#btc" class="pay-btn btc">BTC</a>
+          </div>
+        </div>
+
+        <div class="card" data-category="core" data-plan="Pro" data-price="$20">
+          <span class="badge">Popular</span>
+          <div>
+            <h2 class="price">$20</h2>
+            <div class="plan-name">Pro</div>
+            <ul class="features"><li>Concurrents <span>2</span></li><li>Duration <span>100s</span></li></ul>
+          </div>
+          <div class="pay-grid">
+            <button type="button" class="pay-btn" data-method="Cash App" data-href="https://cash.app/$vsetls/20">Cash App</button>
+            <button type="button" class="pay-btn" data-method="PayPal" data-href="https://paypal.me/emcinte/20">PayPal</button>
+            <button type="button" class="pay-btn" data-method="Venmo" data-href="https://venmo.com/u/vsetls?txn=pay&amount=20&note=Pro">Venmo</button>
+            <a href="#btc" class="pay-btn btc">BTC</a>
+          </div>
+        </div>
+
+        <div class="card" data-category="core" data-plan="Elite" data-price="$30">
+          <div>
+            <h2 class="price">$30</h2>
+            <div class="plan-name">Elite</div>
+            <ul class="features"><li>Concurrents <span>3</span></li><li>Duration <span>120s</span></li></ul>
+          </div>
+          <div class="pay-grid">
+            <button type="button" class="pay-btn" data-method="Cash App" data-href="https://cash.app/$vsetls/30">Cash App</button>
+            <button type="button" class="pay-btn" data-method="PayPal" data-href="https://paypal.me/emcinte/30">PayPal</button>
+            <button type="button" class="pay-btn" data-method="Venmo" data-href="https://venmo.com/u/vsetls?txn=pay&amount=30&note=Elite">Venmo</button>
+            <a href="#btc" class="pay-btn btc">BTC</a>
+          </div>
+        </div>
+
+        <div class="card vip" data-category="core" data-plan="VIP Plan" data-price="$30">
+          <span class="badge hot">VIP</span>
+          <div>
+            <h2 class="price">$30</h2>
+            <div class="plan-name">VIP Plan</div>
+            <ul class="features"><li>Concurrents <span>1</span></li><li>Duration <span>60s</span></li><li>VIP <span class="red">TRUE</span></li></ul>
+          </div>
+          <div class="pay-grid">
+            <button type="button" class="pay-btn" data-method="Cash App" data-href="https://cash.app/$vsetls/30">Cash App</button>
+            <button type="button" class="pay-btn" data-method="PayPal" data-href="https://paypal.me/emcinte/30">PayPal</button>
+            <button type="button" class="pay-btn" data-method="Venmo" data-href="https://venmo.com/u/vsetls?txn=pay&amount=30&note=VIP">Venmo</button>
+            <a href="#btc" class="pay-btn btc">BTC</a>
+          </div>
         </div>
       </div>
-      <div class="card">
-        <h2 class="price">$80</h2>
-        <div class="plan-name">Lifetime</div>
-        <ul class="features"><li>Duration <span>Lifetime</span></li></ul>
-        <div class="pay-grid">
-          <a href="https://cash.app/$vsetls/80" class="pay-btn">Cash App</a>
-          <a href="https://paypal.me/emcinte/80" class="pay-btn">PayPal</a>
-          <a href="https://venmo.com/u/vsetls?txn=pay&amount=80&note=Lifetime" class="pay-btn">Venmo</a>
-          <a href="#btc" class="pay-btn btc">BTC</a>
+    </section>
+
+    <!-- ADDONS & SPECIAL -->
+    <section class="plan-section" data-category="addons">
+      <h2 class="section-title">Addons & Special</h2>
+      <div class="grid">
+        <div class="card" data-category="addons" data-plan="HH Addon" data-price="$10">
+          <div>
+            <h2 class="price">$10</h2>
+            <div class="plan-name">HH Addon</div>
+            <ul class="features"><li>Concurrents <span>1</span></li><li>Duration <span>86400s</span></li></ul>
+          </div>
+          <div class="pay-grid">
+            <button type="button" class="pay-btn" data-method="Cash App" data-href="https://cash.app/$vsetls/10">Cash App</button>
+            <button type="button" class="pay-btn" data-method="PayPal" data-href="https://paypal.me/emcinte/10">PayPal</button>
+            <button type="button" class="pay-btn" data-method="Venmo" data-href="https://venmo.com/u/vsetls?txn=pay&amount=10&note=HH">Venmo</button>
+            <a href="#btc" class="pay-btn btc">BTC</a>
+          </div>
+        </div>
+
+        <div class="card" data-category="addons" data-plan="Lifetime" data-price="$80">
+          <span class="badge">Best Value</span>
+          <div>
+            <h2 class="price">$80</h2>
+            <div class="plan-name">Lifetime</div>
+            <ul class="features"><li>Duration <span>Lifetime</span></li></ul>
+          </div>
+          <div class="pay-grid">
+            <button type="button" class="pay-btn" data-method="Cash App" data-href="https://cash.app/$vsetls/80">Cash App</button>
+            <button type="button" class="pay-btn" data-method="PayPal" data-href="https://paypal.me/emcinte/80">PayPal</button>
+            <button type="button" class="pay-btn" data-method="Venmo" data-href="https://venmo.com/u/vsetls?txn=pay&amount=80&note=Lifetime">Venmo</button>
+            <a href="#btc" class="pay-btn btc">BTC</a>
+          </div>
+        </div>
+
+        <div class="card" data-category="addons" data-plan="Reseller Plan" data-price="$40">
+          <div>
+            <h2 class="price">$40</h2>
+            <div class="plan-name">Reseller Plan</div>
+            <ul class="features"><li>Keep Sales <span>50%</span></li><li>Concurrents <span>4</span></li></ul>
+          </div>
+          <div class="pay-grid">
+            <button type="button" class="pay-btn" data-method="Cash App" data-href="https://cash.app/$vsetls/40">Cash App</button>
+            <button type="button" class="pay-btn" data-method="PayPal" data-href="https://paypal.me/emcinte/40">PayPal</button>
+            <button type="button" class="pay-btn" data-method="Venmo" data-href="https://venmo.com/u/vsetls?txn=pay&amount=40&note=Reseller">Venmo</button>
+            <a href="#btc" class="pay-btn btc">BTC</a>
+          </div>
+        </div>
+
+        <div class="card" data-category="addons" data-plan="Admin Plan" data-price="$55">
+          <div>
+            <h2 class="price">$55</h2>
+            <div class="plan-name">Admin Plan</div>
+            <ul class="features"><li>Help Manage Plans</li><li>Concurrents <span>5</span></li></ul>
+          </div>
+          <div class="pay-grid">
+            <button type="button" class="pay-btn" data-method="Cash App" data-href="https://cash.app/$vsetls/55">Cash App</button>
+            <button type="button" class="pay-btn" data-method="PayPal" data-href="https://paypal.me/emcinte/55">PayPal</button>
+            <button type="button" class="pay-btn" data-method="Venmo" data-href="https://venmo.com/u/vsetls?txn=pay&amount=55&note=Admin">Venmo</button>
+            <a href="#btc" class="pay-btn btc">BTC</a>
+          </div>
+        </div>
+
+        <div class="card vip" data-category="addons" data-plan="Co-Owner" data-price="$65">
+          <span class="badge hot">VIP</span>
+          <div>
+            <h2 class="price">$65</h2>
+            <div class="plan-name">Co-Owner</div>
+            <ul class="features"><li>Full Net Management</li><li>Concurrents <span class="red">Unlimited</span></li></ul>
+          </div>
+          <div class="pay-grid">
+            <button type="button" class="pay-btn" data-method="Cash App" data-href="https://cash.app/$vsetls/65">Cash App</button>
+            <button type="button" class="pay-btn" data-method="PayPal" data-href="https://paypal.me/emcinte/65">PayPal</button>
+            <button type="button" class="pay-btn" data-method="Venmo" data-href="https://venmo.com/u/vsetls?txn=pay&amount=65&note=CoOwner">Venmo</button>
+            <a href="#btc" class="pay-btn btc">BTC</a>
+          </div>
         </div>
       </div>
-      <div class="card">
-        <h2 class="price">$40</h2>
-        <div class="plan-name">Reseller Plan</div>
-        <ul class="features"><li>Keep Sales <span>50%</span></li><li>Concurrents <span>4</span></li></ul>
-        <div class="pay-grid">
-          <a href="https://cash.app/$vsetls/40" class="pay-btn">Cash App</a>
-          <a href="https://paypal.me/emcinte/40" class="pay-btn">PayPal</a>
-          <a href="https://venmo.com/u/vsetls?txn=pay&amount=40&note=Reseller" class="pay-btn">Venmo</a>
-          <a href="#btc" class="pay-btn btc">BTC</a>
+    </section>
+
+    <!-- RAW PLANS -->
+    <section class="plan-section" data-category="raw">
+      <h2 class="section-title">Raw Plans</h2>
+      <div class="grid">
+        <div class="card" data-category="raw" data-plan="Raw · 1 Con" data-price="$70">
+          <div>
+            <h2 class="price">$70</h2>
+            <div class="plan-name">Raw · 1 Con</div>
+            <ul class="features"><li>Concurrents <span>1</span></li><li>Duration <span>120s</span></li></ul>
+          </div>
+          <div class="pay-grid">
+            <button type="button" class="pay-btn" data-method="Cash App" data-href="https://cash.app/$vsetls/70">Cash App</button>
+            <button type="button" class="pay-btn" data-method="PayPal" data-href="https://paypal.me/emcinte/70">PayPal</button>
+            <button type="button" class="pay-btn" data-method="Venmo" data-href="https://venmo.com/u/vsetls?txn=pay&amount=70&note=Raw1">Venmo</button>
+            <a href="#btc" class="pay-btn btc">BTC</a>
+          </div>
+        </div>
+
+        <div class="card" data-category="raw" data-plan="Raw · 2 Con" data-price="$140">
+          <div>
+            <h2 class="price">$140</h2>
+            <div class="plan-name">Raw · 2 Con</div>
+            <ul class="features"><li>Concurrents <span>2</span></li><li>Duration <span>120s</span></li></ul>
+          </div>
+          <div class="pay-grid">
+            <button type="button" class="pay-btn" data-method="Cash App" data-href="https://cash.app/$vsetls/140">Cash App</button>
+            <button type="button" class="pay-btn" data-method="PayPal" data-href="https://paypal.me/emcinte/140">PayPal</button>
+            <button type="button" class="pay-btn" data-method="Venmo" data-href="https://venmo.com/u/vsetls?txn=pay&amount=140&note=Raw2">Venmo</button>
+            <a href="#btc" class="pay-btn btc">BTC</a>
+          </div>
+        </div>
+
+        <div class="card" data-category="raw" data-plan="Raw · 3 Con" data-price="$210">
+          <div>
+            <h2 class="price">$210</h2>
+            <div class="plan-name">Raw · 3 Con</div>
+            <ul class="features"><li>Concurrents <span>3</span></li><li>Duration <span>120s</span></li></ul>
+          </div>
+          <div class="pay-grid">
+            <button type="button" class="pay-btn" data-method="Cash App" data-href="https://cash.app/$vsetls/210">Cash App</button>
+            <button type="button" class="pay-btn" data-method="PayPal" data-href="https://paypal.me/emcinte/210">PayPal</button>
+            <button type="button" class="pay-btn" data-method="Venmo" data-href="https://venmo.com/u/vsetls?txn=pay&amount=210&note=Raw3">Venmo</button>
+            <a href="#btc" class="pay-btn btc">BTC</a>
+          </div>
         </div>
       </div>
-      <div class="card">
-        <h2 class="price">$55</h2>
-        <div class="plan-name">Admin Plan</div>
-        <ul class="features"><li>Help Manage Plans</li><li>Concurrents <span>5</span></li></ul>
-        <div class="pay-grid">
-          <a href="https://cash.app/$vsetls/55" class="pay-btn">Cash App</a>
-          <a href="https://paypal.me/emcinte/55" class="pay-btn">PayPal</a>
-          <a href="https://venmo.com/u/vsetls?txn=pay&amount=55&note=Admin" class="pay-btn">Venmo</a>
-          <a href="#btc" class="pay-btn btc">BTC</a>
+    </section>
+
+    <!-- API PLANS -->
+    <section class="plan-section" data-category="api">
+      <h2 class="section-title">API Plans</h2>
+      <div class="grid">
+        <div class="card" data-category="api" data-plan="API · 1 Con" data-price="$25">
+          <div>
+            <h2 class="price">$25</h2>
+            <div class="plan-name">API · 1 Con</div>
+            <ul class="features"><li>Concurrents <span>1</span></li><li>Duration <span>120s</span></li></ul>
+          </div>
+          <div class="pay-grid">
+            <button type="button" class="pay-btn" data-method="Cash App" data-href="https://cash.app/$vsetls/25">Cash App</button>
+            <button type="button" class="pay-btn" data-method="PayPal" data-href="https://paypal.me/emcinte/25">PayPal</button>
+            <button type="button" class="pay-btn" data-method="Venmo" data-href="https://venmo.com/u/vsetls?txn=pay&amount=25&note=API1">Venmo</button>
+            <a href="#btc" class="pay-btn btc">BTC</a>
+          </div>
+        </div>
+
+        <div class="card" data-category="api" data-plan="API · 2 Con" data-price="$50">
+          <div>
+            <h2 class="price">$50</h2>
+            <div class="plan-name">API · 2 Con</div>
+            <ul class="features"><li>Concurrents <span>2</span></li><li>Duration <span>120s</span></li></ul>
+          </div>
+          <div class="pay-grid">
+            <button type="button" class="pay-btn" data-method="Cash App" data-href="https://cash.app/$vsetls/50">Cash App</button>
+            <button type="button" class="pay-btn" data-method="PayPal" data-href="https://paypal.me/emcinte/50">PayPal</button>
+            <button type="button" class="pay-btn" data-method="Venmo" data-href="https://venmo.com/u/vsetls?txn=pay&amount=50&note=API2">Venmo</button>
+            <a href="#btc" class="pay-btn btc">BTC</a>
+          </div>
+        </div>
+
+        <div class="card" data-category="api" data-plan="API · 3 Con" data-price="$75">
+          <div>
+            <h2 class="price">$75</h2>
+            <div class="plan-name">API · 3 Con</div>
+            <ul class="features"><li>Concurrents <span>3</span></li><li>Duration <span>120s</span></li></ul>
+          </div>
+          <div class="pay-grid">
+            <button type="button" class="pay-btn" data-method="Cash App" data-href="https://cash.app/$vsetls/75">Cash App</button>
+            <button type="button" class="pay-btn" data-method="PayPal" data-href="https://paypal.me/emcinte/75">PayPal</button>
+            <button type="button" class="pay-btn" data-method="Venmo" data-href="https://venmo.com/u/vsetls?txn=pay&amount=75&note=API3">Venmo</button>
+            <a href="#btc" class="pay-btn btc">BTC</a>
+          </div>
         </div>
       </div>
-      <div class="card vip">
-        <h2 class="price">$65</h2>
-        <div class="plan-name">Co-Owner</div>
-        <ul class="features"><li>Full Net Management</li><li>Concurrents <span class="red">Unlimited</span></li></ul>
-        <div class="pay-grid">
-          <a href="https://cash.app/$vsetls/65" class="pay-btn">Cash App</a>
-          <a href="https://paypal.me/emcinte/65" class="pay-btn">PayPal</a>
-          <a href="https://venmo.com/u/vsetls?txn=pay&amount=65&note=CoOwner" class="pay-btn">Venmo</a>
-          <a href="#btc" class="pay-btn btc">BTC</a>
+    </section>
+
+    <!-- VPN PLANS -->
+    <section class="plan-section" data-category="vpn">
+      <h2 class="section-title">VPN</h2>
+      <div class="grid">
+        <div class="card" data-category="vpn" data-plan="VPN · Monthly" data-price="$5">
+          <div>
+            <h2 class="price">$5</h2>
+            <div class="plan-name">VPN · Monthly</div>
+            <ul class="features"><li>Billing <span>Monthly</span></li></ul>
+          </div>
+          <div class="pay-grid">
+            <button type="button" class="pay-btn" data-method="Cash App" data-href="https://cash.app/$vsetls/5">Cash App</button>
+            <button type="button" class="pay-btn" data-method="PayPal" data-href="https://paypal.me/emcinte/5">PayPal</button>
+            <button type="button" class="pay-btn" data-method="Venmo" data-href="https://venmo.com/u/vsetls?txn=pay&amount=5&note=VPN1">Venmo</button>
+            <a href="#btc" class="pay-btn btc">BTC</a>
+          </div>
+        </div>
+
+        <div class="card" data-category="vpn" data-plan="VPN · 2 Months" data-price="$10">
+          <div>
+            <h2 class="price">$10</h2>
+            <div class="plan-name">VPN · 2 Months</div>
+            <ul class="features"><li>Billing <span>2 Months</span></li></ul>
+          </div>
+          <div class="pay-grid">
+            <button type="button" class="pay-btn" data-method="Cash App" data-href="https://cash.app/$vsetls/10">Cash App</button>
+            <button type="button" class="pay-btn" data-method="PayPal" data-href="https://paypal.me/emcinte/10">PayPal</button>
+            <button type="button" class="pay-btn" data-method="Venmo" data-href="https://venmo.com/u/vsetls?txn=pay&amount=10&note=VPN3">Venmo</button>
+            <a href="#btc" class="pay-btn btc">BTC</a>
+          </div>
         </div>
       </div>
+    </section>
+
+    <!-- NO RESULTS STATE -->
+    <div class="empty-state" id="emptyState">
+      No matching plans found. Try another keyword or click <strong>Reset</strong>.
     </div>
 
-    <h2 class="section-title">Raw Plans</h2>
-    <div class="grid">
-      <div class="card">
-        <h2 class="price">$70</h2>
-        <div class="plan-name">Raw · 1 Con</div>
-        <ul class="features"><li>Concurrents <span>1</span></li><li>Duration <span>120s</span></li></ul>
-        <div class="pay-grid">
-          <a href="https://cash.app/$vsetls/70" class="pay-btn">Cash App</a>
-          <a href="https://paypal.me/emcinte/70" class="pay-btn">PayPal</a>
-          <a href="https://venmo.com/u/vsetls?txn=pay&amount=70&note=Raw1" class="pay-btn">Venmo</a>
-          <a href="#btc" class="pay-btn btc">BTC</a>
-        </div>
-      </div>
-      <div class="card">
-        <h2 class="price">$140</h2>
-        <div class="plan-name">Raw · 2 Con</div>
-        <ul class="features"><li>Concurrents <span>2</span></li><li>Duration <span>120s</span></li></ul>
-        <div class="pay-grid">
-          <a href="https://cash.app/$vsetls/140" class="pay-btn">Cash App</a>
-          <a href="https://paypal.me/emcinte/140" class="pay-btn">PayPal</a>
-          <a href="https://venmo.com/u/vsetls?txn=pay&amount=140&note=Raw2" class="pay-btn">Venmo</a>
-          <a href="#btc" class="pay-btn btc">BTC</a>
-        </div>
-      </div>
-      <div class="card">
-        <h2 class="price">$210</h2>
-        <div class="plan-name">Raw · 3 Con</div>
-        <ul class="features"><li>Concurrents <span>3</span></li><li>Duration <span>120s</span></li></ul>
-        <div class="pay-grid">
-          <a href="https://cash.app/$vsetls/210" class="pay-btn">Cash App</a>
-          <a href="https://paypal.me/emcinte/210" class="pay-btn">PayPal</a>
-          <a href="https://venmo.com/u/vsetls?txn=pay&amount=210&note=Raw3" class="pay-btn">Venmo</a>
-          <a href="#btc" class="pay-btn btc">BTC</a>
-        </div>
-      </div>
-    </div>
-
-    <h2 class="section-title">API Plans</h2>
-    <div class="grid">
-      <div class="card">
-        <h2 class="price">$25</h2>
-        <div class="plan-name">API · 1 Con</div>
-        <ul class="features"><li>Concurrents <span>1</span></li><li>Duration <span>120s</span></li></ul>
-        <div class="pay-grid">
-          <a href="https://cash.app/$vsetls/25" class="pay-btn">Cash App</a>
-          <a href="https://paypal.me/emcinte/25" class="pay-btn">PayPal</a>
-          <a href="https://venmo.com/u/vsetls?txn=pay&amount=25&note=API1" class="pay-btn">Venmo</a>
-          <a href="#btc" class="pay-btn btc">BTC</a>
-        </div>
-      </div>
-      <div class="card">
-        <h2 class="price">$50</h2>
-        <div class="plan-name">API · 2 Con</div>
-        <ul class="features"><li>Concurrents <span>2</span></li><li>Duration <span>120s</span></li></ul>
-        <div class="pay-grid">
-          <a href="https://cash.app/$vsetls/50" class="pay-btn">Cash App</a>
-          <a href="https://paypal.me/emcinte/50" class="pay-btn">PayPal</a>
-          <a href="https://venmo.com/u/vsetls?txn=pay&amount=50&note=API2" class="pay-btn">Venmo</a>
-          <a href="#btc" class="pay-btn btc">BTC</a>
-        </div>
-      </div>
-      <div class="card">
-        <h2 class="price">$75</h2>
-        <div class="plan-name">API · 3 Con</div>
-        <ul class="features"><li>Concurrents <span>3</span></li><li>Duration <span>120s</span></li></ul>
-        <div class="pay-grid">
-          <a href="https://cash.app/$vsetls/75" class="pay-btn">Cash App</a>
-          <a href="https://paypal.me/emcinte/75" class="pay-btn">PayPal</a>
-          <a href="https://venmo.com/u/vsetls?txn=pay&amount=75&note=API3" class="pay-btn">Venmo</a>
-          <a href="#btc" class="pay-btn btc">BTC</a>
-        </div>
-      </div>
-    </div>
-
-    <h2 class="section-title">VPN</h2>
-    <div class="grid">
-      <div class="card">
-        <h2 class="price">$5</h2>
-        <div class="plan-name">VPN · Monthly</div>
-        <ul class="features"><li>Billing <span>Monthly</span></li></ul>
-        <div class="pay-grid">
-          <a href="https://cash.app/$vsetls/5" class="pay-btn">Cash App</a>
-          <a href="https://paypal.me/emcinte/5" class="pay-btn">PayPal</a>
-          <a href="https://venmo.com/u/vsetls?txn=pay&amount=5&note=VPN1" class="pay-btn">Venmo</a>
-          <a href="#btc" class="pay-btn btc">BTC</a>
-        </div>
-      </div>
-      <div class="card">
-        <h2 class="price">$5</h2>
-        <div class="plan-name">VPN · Monthly (2)</div>
-        <ul class="features"><li>Billing <span>Monthly</span></li></ul>
-        <div class="pay-grid">
-          <a href="https://cash.app/$vsetls/5" class="pay-btn">Cash App</a>
-          <a href="https://paypal.me/emcinte/5" class="pay-btn">PayPal</a>
-          <a href="https://venmo.com/u/vsetls?txn=pay&amount=5&note=VPN2" class="pay-btn">Venmo</a>
-          <a href="#btc" class="pay-btn btc">BTC</a>
-        </div>
-      </div>
-      <div class="card">
-        <h2 class="price">$10</h2>
-        <div class="plan-name">VPN · 2 Months</div>
-        <ul class="features"><li>Billing <span>2 Months</span></li></ul>
-        <div class="pay-grid">
-          <a href="https://cash.app/$vsetls/10" class="pay-btn">Cash App</a>
-          <a href="https://paypal.me/emcinte/10" class="pay-btn">PayPal</a>
-          <a href="https://venmo.com/u/vsetls?txn=pay&amount=10&note=VPN3" class="pay-btn">Venmo</a>
-          <a href="#btc" class="pay-btn btc">BTC</a>
-        </div>
-      </div>
-    </div>
-
+    <!-- BITCOIN BOX -->
     <div class="btc-box" id="btc">
       <h3>Pay with Bitcoin</h3>
       <p>Send the exact amount to the wallet below, then DM us your TXID on Telegram.</p>
       <div class="btc-addr">
         <code id="btcAddress">bc1quh8ndsynjuvmdelmypzfs593zp36htrykr2x4k</code>
-        <button class="copy-btn" onclick="copyBTC()">COPY</button>
+        <button type="button" class="copy-btn" onclick="copyBTC()">COPY</button>
       </div>
     </div>
 
@@ -537,55 +1021,169 @@
 
   <!-- FLOATING MUSIC PLAYER -->
   <div class="floating-player">
-    <audio id="bgMusic" loop>
-      <!-- Make sure you upload music.mp3 to your GitHub repo for this to work -->
+    <audio id="bgMusic" loop preload="metadata">
       <source src="music.mp3" type="audio/mpeg">
     </audio>
-    <button id="musicBtn" onclick="toggleMusic()">▶</button>
+    <button type="button" id="musicBtn" onclick="toggleMusic()" aria-label="Play or pause music">▶</button>
     <div class="player-info">
-      <div class="song-title">Thick One - Skilla Baby</div>
-      <div class="progress-container">
+      <div class="player-meta">
+        <span class="song-title" id="songTitle">Thick One - Skilla Baby</span>
+        <span class="time-readout" id="timeReadout">0:00</span>
+      </div>
+      <div class="progress-container" id="progressContainer" onclick="seekMusic(event)" title="Click to seek">
         <div class="progress-bar" id="progressBar"></div>
       </div>
     </div>
   </div>
 
   <script>
-    // Show ad when page loads
-    window.onload = function() {
-      setTimeout(() => {
-        document.getElementById('adModal').classList.add('active');
-      }, 500);
-    };
+    const adModal = document.getElementById('adModal');
+    const checkoutModal = document.getElementById('checkoutModal');
+    const btcBox = document.getElementById('btc');
+
+    // Ad modal on load
+    window.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => adModal.classList.add('active'), 500);
+    });
 
     function closeAd() {
-      document.getElementById('adModal').classList.remove('active');
+      adModal.classList.remove('active');
     }
 
+    function closeCheckout() {
+      checkoutModal.classList.remove('active');
+    }
+
+    [adModal, checkoutModal].forEach((overlay) => {
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) overlay.classList.remove('active');
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeAd();
+        closeCheckout();
+      }
+    });
+
+    // Sidebar dropdown
     function toggleDropdown(event) {
       event.preventDefault();
-      document.getElementById('toolsDropdown').classList.toggle('active');
+      const menu = document.getElementById('toolsDropdown');
+      const isOpen = menu.classList.toggle('active');
+      event.currentTarget.setAttribute('aria-expanded', String(isOpen));
     }
 
+    // BTC highlight when clicking #btc links
+    document.querySelectorAll('a[href="#btc"]').forEach((link) => {
+      link.addEventListener('click', () => {
+        btcBox.classList.add('highlight');
+        setTimeout(() => btcBox.classList.remove('highlight'), 1400);
+      });
+    });
+
+    // Copy BTC wallet
     function copyBTC() {
       const addr = document.getElementById('btcAddress').innerText;
+      const btn = document.querySelector('.copy-btn');
       navigator.clipboard.writeText(addr).then(() => {
-        const btn = document.querySelector('.copy-btn');
         btn.innerText = 'COPIED ✓';
-        setTimeout(() => btn.innerText = 'COPY', 1800);
+        setTimeout(() => (btn.innerText = 'COPY'), 1800);
       });
     }
 
-    // Music Player Logic
+    // Checkout modal trigger
+    document.querySelectorAll('.pay-btn[data-href]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const card = btn.closest('.card');
+        document.getElementById('coPlanName').innerText = card.dataset.plan;
+        document.getElementById('coPlanPrice').innerText = card.dataset.price;
+        document.getElementById('coMethod').innerText = btn.dataset.method;
+        document.getElementById('coProceedLink').href = btn.dataset.href;
+        checkoutModal.classList.add('active');
+      });
+    });
+
+    // Filter & Search
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    const searchInput = document.getElementById('planSearch');
+    const resetBtn = document.getElementById('resetFiltersBtn');
+    const sections = document.querySelectorAll('.plan-section');
+    const cards = document.querySelectorAll('.card');
+    const emptyState = document.getElementById('emptyState');
+
+    let activeCategory = 'all';
+
+    function applyFilters() {
+      const query = searchInput.value.trim().toLowerCase();
+      let totalVisibleCards = 0;
+
+      sections.forEach((section) => {
+        const secCategory = section.dataset.category;
+        const secCards = section.querySelectorAll('.card');
+        let visibleInSection = 0;
+
+        secCards.forEach((card) => {
+          const matchesCategory = activeCategory === 'all' || card.dataset.category === activeCategory;
+          const matchesQuery = !query || card.innerText.toLowerCase().includes(query);
+          const showCard = matchesCategory && matchesQuery;
+
+          card.classList.toggle('hidden', !showCard);
+          if (showCard) {
+            visibleInSection++;
+            totalVisibleCards++;
+          }
+        });
+
+        const categoryAllowed = activeCategory === 'all' || secCategory === activeCategory;
+        section.classList.toggle('hidden', !categoryAllowed || visibleInSection === 0);
+      });
+
+      emptyState.classList.toggle('visible', totalVisibleCards === 0);
+    }
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        filterButtons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeCategory = btn.dataset.category;
+        applyFilters();
+      });
+    });
+
+    searchInput.addEventListener('input', applyFilters);
+
+    resetBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      activeCategory = 'all';
+      filterButtons.forEach((b) => b.classList.toggle('active', b.dataset.category === 'all'));
+      applyFilters();
+    });
+
+    // Music player
     const audio = document.getElementById('bgMusic');
     const musicBtn = document.getElementById('musicBtn');
     const progressBar = document.getElementById('progressBar');
+    const progressContainer = document.getElementById('progressContainer');
+    const songTitle = document.getElementById('songTitle');
+    const timeReadout = document.getElementById('timeReadout');
+
+    function formatTime(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return '0:00';
+      const mins = Math.floor(sec / 60);
+      const rem = Math.floor(sec % 60);
+      return `${mins}:${rem < 10 ? '0' : ''}${rem}`;
+    }
 
     function toggleMusic() {
       if (audio.paused) {
-        audio.play();
-        musicBtn.innerText = '❚❚';
-        musicBtn.classList.add('playing');
+        audio.play().then(() => {
+          musicBtn.innerText = '❚❚';
+          musicBtn.classList.add('playing');
+        }).catch(() => {
+          songTitle.innerText = 'music.mp3 missing';
+        });
       } else {
         audio.pause();
         musicBtn.innerText = '▶';
@@ -593,10 +1191,17 @@
       }
     }
 
+    function seekMusic(event) {
+      if (!audio.duration) return;
+      const rect = progressContainer.getBoundingClientRect();
+      const ratio = Math.min(Math.max((event.clientX - rect.left) / rect.width, 0), 1);
+      audio.currentTime = ratio * audio.duration;
+    }
+
     audio.addEventListener('timeupdate', () => {
+      timeReadout.innerText = formatTime(audio.currentTime);
       if (audio.duration) {
-        const percent = (audio.currentTime / audio.duration) * 100;
-        progressBar.style.width = percent + '%';
+        progressBar.style.width = `${(audio.currentTime / audio.duration) * 100}%`;
       }
     });
   </script>
