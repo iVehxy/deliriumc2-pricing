@@ -1244,6 +1244,7 @@
 
 <script>
 (() => {
+  const API = 'https://ai.deliriums.xyz';
   const panel = document.getElementById('delirium-ai-panel');
   const toggle = document.getElementById('delirium-ai-toggle');
   const close = document.getElementById('delirium-ai-close');
@@ -1251,11 +1252,14 @@
   const input = document.getElementById('delirium-ai-input');
   const messages = document.getElementById('delirium-ai-messages');
   const send = document.getElementById('delirium-ai-send');
+
   const history = [];
+  let builderAuthenticated = false;
 
   function addMessage(text, who) {
     const item = document.createElement('div');
-    item.className = 'delirium-ai-msg ' + (who === 'user' ? 'delirium-ai-user' : 'delirium-ai-bot');
+    item.className = 'delirium-ai-msg ' +
+      (who === 'user' ? 'delirium-ai-user' : 'delirium-ai-bot');
     item.textContent = text;
     messages.appendChild(item);
     messages.scrollTop = messages.scrollHeight;
@@ -1268,6 +1272,104 @@
     if (open) input.focus();
   }
 
+  async function loginBuilder() {
+    const password = window.prompt('Enter your DELIRIUM Builder Key:');
+    if (!password) return false;
+
+    const response = await fetch(API + '/api/session', {
+      method: 'POST',
+      credentials: 'include',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({password})
+    });
+
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Builder login failed');
+
+    builderAuthenticated = true;
+    return true;
+  }
+
+  async function buildProject(prompt, waiting) {
+    if (!builderAuthenticated && !(await loginBuilder())) {
+      waiting.textContent = 'Builder login cancelled.';
+      return;
+    }
+
+    let response = await fetch(API + '/api/build', {
+      method: 'POST',
+      credentials: 'include',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({prompt})
+    });
+
+    if (response.status === 401) {
+      builderAuthenticated = false;
+      if (!(await loginBuilder())) {
+        waiting.textContent = 'Builder login cancelled.';
+        return;
+      }
+
+      response = await fetch(API + '/api/build', {
+        method: 'POST',
+        credentials: 'include',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({prompt})
+      });
+    }
+
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Project generation failed');
+    if (!data.project || !data.project.id) {
+      throw new Error('Invalid project information returned by server.');
+    }
+
+    waiting.textContent = 'Project generated: ' +
+      (data.project.name || 'Your project') + '\nPreparing download...';
+
+    const downloadResponse = await fetch(API + '/api/download', {
+      method: 'POST',
+      credentials: 'include',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({project_id: data.project.id})
+    });
+
+    if (!downloadResponse.ok) {
+      const error = await downloadResponse.json().catch(() => ({}));
+      throw new Error(error.error || 'ZIP download failed');
+    }
+
+    const blob = await downloadResponse.blob();
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'delirium-project.zip';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+
+    waiting.textContent = 'Your project is ready! ZIP download started.';
+  }
+
+  async function chat(prompt, waiting) {
+    history.push({role: 'user', content: prompt});
+
+    const response = await fetch(API + '/api/chat', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({messages: history})
+    });
+
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Chat request failed');
+    if (typeof data.reply !== 'string') throw new Error('Invalid server response');
+
+    waiting.textContent = data.reply;
+    history.push({role: 'assistant', content: data.reply});
+    while (history.length > 12) history.shift();
+  }
+
   toggle.addEventListener('click', () => setOpen(true));
   close.addEventListener('click', () => setOpen(false));
 
@@ -1277,26 +1379,19 @@
     if (!prompt || send.disabled) return;
 
     addMessage(prompt, 'user');
-    history.push({role: 'user', content: prompt});
     input.value = '';
     send.disabled = true;
     const waiting = addMessage('Thinking...', 'bot');
 
     try {
-      const response = await fetch('https://ai.deliriums.xyz/api/chat', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({messages: history})
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'Request failed');
-      if (typeof data.reply !== 'string') throw new Error('Invalid server response');
-      waiting.textContent = data.reply;
-      history.push({role: 'assistant', content: data.reply});
-      while (history.length > 12) history.shift();
+      const isBuild =
+        /^(build|create|make|generate|develop)\b/i.test(prompt) ||
+        /^(can you|please)\s+(build|create|make|generate|develop)\b/i.test(prompt);
+
+      if (isBuild) await buildProject(prompt, waiting);
+      else await chat(prompt, waiting);
     } catch (error) {
-      waiting.textContent = 'Sorry, I could not reach DELIRIUM AI. Please try again.';
-      history.pop();
+      waiting.textContent = 'Error: ' + error.message;
     } finally {
       send.disabled = false;
       input.focus();
