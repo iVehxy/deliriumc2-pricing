@@ -1208,172 +1208,54 @@
 
 <!-- DELIRIUM AI WIDGET -->
 <style>
-#delirium-ai-widget button,
-#delirium-ai-widget input,
-#delirium-ai-widget textarea {
-  font: inherit;
-}
-#delirium-ai-widget button { cursor: pointer; }
-#delirium-ai-panel {
-  width: min(390px, calc(100vw - 28px));
-  max-height: min(650px, 82vh);
-  overflow: hidden;
-  display: none;
-  flex-direction: column;
-}
-#delirium-ai-panel.open { display: flex; }
-#delirium-ai-tabs {
-  display: flex;
-  gap: 8px;
-  padding: 10px 14px;
-}
-#delirium-ai-tabs button {
-  flex: 1;
-  padding: 9px;
-  border: 1px solid rgba(255,255,255,.18);
-  border-radius: 8px;
-  background: transparent;
-  color: inherit;
-}
-#delirium-ai-tabs button.active {
-  background: #8b35ff;
-  border-color: #8b35ff;
-  color: white;
-}
-#delirium-ai-build {
-  padding: 12px;
-  overflow-y: auto;
-}
-#delirium-ai-build textarea,
-#delirium-ai-build input {
-  box-sizing: border-box;
-  width: 100%;
-  padding: 11px;
-  margin: 6px 0 10px;
-  border: 1px solid rgba(255,255,255,.2);
-  border-radius: 8px;
-  background: rgba(0,0,0,.25);
-  color: inherit;
-}
-#delirium-ai-build textarea {
-  min-height: 125px;
-  resize: vertical;
-}
-#delirium-ai-build button {
-  padding: 10px 13px;
-  border: 0;
-  border-radius: 8px;
-  background: #8b35ff;
-  color: white;
-}
-#delirium-ai-build button:disabled { opacity: .55; cursor: wait; }
-#delirium-ai-build-status {
-  margin: 12px 0;
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
-  font-size: 13px;
-}
-#delirium-ai-build-files {
-  padding-left: 20px;
-  overflow-wrap: anywhere;
-  font-size: 12px;
-}
-#delirium-ai-build .ai-small {
-  font-size: 12px;
-  opacity: .75;
-}
-#delirium-ai-build .ai-build-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-#delirium-ai-build .ai-build-row button { flex: 1; }
-#delirium-ai-build[hidden],
-#delirium-ai-chat[hidden] { display: none !important; }
+#delirium-ai-widget{position:fixed;right:20px;bottom:95px;z-index:1101;font-family:Arial,sans-serif}
+#delirium-ai-toggle{width:58px;height:58px;border:1px solid #bd55ff;border-radius:50%;background:linear-gradient(135deg,#7000b8,#ff003c);color:white;font-size:23px;cursor:pointer;box-shadow:0 0 20px #9d00ff66}
+#delirium-ai-panel{display:none;position:absolute;right:0;bottom:70px;width:min(350px,calc(100vw - 30px));height: min(480px,calc(100dvh - 150px));background:#11001c;border:1px solid #9d00ff;border-radius:14px;overflow:hidden;box-shadow:0 0 25px #9d00ff55;color:white}
+#delirium-ai-panel.open{display:flex;flex-direction:column}
+#delirium-ai-head{padding:14px;background:#0a0012;border-bottom:1px solid #42105c;display:flex;justify-content:space-between;align-items:center}
+#delirium-ai-head strong{color:#d99aff}
+#delirium-ai-close{background:none;border:0;color:white;font-size:22px;cursor:pointer}
+#delirium-ai-messages{padding:12px;flex:1;overflow-y:auto;font-size:14px;line-height:1.5}
+.delirium-ai-msg{padding:10px 12px;border-radius:10px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.delirium-ai-user{background:#321044;margin-left:28px}
+.delirium-ai-bot{background:#200b2d;margin-right:18px}
+#delirium-ai-form{display:flex;gap:7px;padding:10px;border-top:1px solid #42105c}
+#delirium-ai-input{min-width:0;flex:1;background:#08000e;border:1px solid #572078;border-radius:8px;padding:11px;color:white;outline:none}
+#delirium-ai-send{background:#9d00ff;color:white;border:0;border-radius:8px;padding:0 15px;cursor:pointer}
+#delirium-ai-send:disabled{opacity:.5}
 </style>
 
 <div id="delirium-ai-widget">
-  <section id="delirium-ai-panel" aria-label="DELIRIUM AI">
+  <section id="delirium-ai-panel" aria-label="DELIRIUM AI chat">
     <header id="delirium-ai-head">
       <strong>✦ DELIRIUM AI</strong>
-      <button id="delirium-ai-close" type="button" aria-label="Close">×</button>
+      <button id="delirium-ai-close" type="button" aria-label="Close chat">×</button>
     </header>
-
-    <nav id="delirium-ai-tabs" aria-label="AI modes">
-      <button type="button" id="delirium-ai-chat-tab" class="active">Chat</button>
-      <button type="button" id="delirium-ai-build-tab">Build</button>
-    </nav>
-
-    <div id="delirium-ai-chat">
-      <div id="delirium-ai-messages" aria-live="polite">
-        <div class="delirium-ai-msg delirium-ai-bot">Welcome to DELIRIUM AI. How can I help?</div>
-      </div>
-      <form id="delirium-ai-form">
-        <input id="delirium-ai-input" placeholder="Ask something..." autocomplete="off" maxlength="4000" required>
-        <button id="delirium-ai-send" type="submit">Send</button>
-      </form>
+    <div id="delirium-ai-messages" aria-live="polite">
+      <div class="delirium-ai-msg delirium-ai-bot">Welcome to DELIRIUM AI. How can I help?</div>
     </div>
-
-    <div id="delirium-ai-build" hidden>
-      <strong>✦ Project Builder</strong>
-      <p class="ai-small">Describe what you want DELIRIUM AI to create.</p>
-
-      <label for="delirium-ai-token">Private builder token</label>
-      <input id="delirium-ai-token" type="password" placeholder="Enter your builder token" autocomplete="off">
-
-      <p class="ai-small">Your token is kept in this browser tab's session only. Never share it.</p>
-
-      <label for="delirium-ai-prompt">What should I build?</label>
-      <textarea id="delirium-ai-prompt" maxlength="6000" placeholder="Example: Build a responsive website with a login screen, dashboard, settings page, and dark theme."></textarea>
-
-      <div class="ai-build-row">
-        <button type="button" id="delirium-ai-generate">Generate project</button>
-        <button type="button" id="delirium-ai-download" disabled>Download ZIP</button>
-      </div>
-
-      <div id="delirium-ai-build-status" role="status" aria-live="polite">Ready when you are.</div>
-      <ul id="delirium-ai-build-files"></ul>
-    </div>
+    <form id="delirium-ai-form">
+      <input id="delirium-ai-input" placeholder="Ask something..." autocomplete="off" maxlength="4000" required>
+      <button id="delirium-ai-send" type="submit">Send</button>
+    </form>
   </section>
-
   <button id="delirium-ai-toggle" type="button" aria-label="Open DELIRIUM AI">✦</button>
 </div>
 
 <script>
 (() => {
-  const API = 'https://ai.deliriums.xyz/api';
   const panel = document.getElementById('delirium-ai-panel');
   const toggle = document.getElementById('delirium-ai-toggle');
   const close = document.getElementById('delirium-ai-close');
-
-  const chatTab = document.getElementById('delirium-ai-chat-tab');
-  const buildTab = document.getElementById('delirium-ai-build-tab');
-  const chatView = document.getElementById('delirium-ai-chat');
-  const buildView = document.getElementById('delirium-ai-build');
-
   const form = document.getElementById('delirium-ai-form');
   const input = document.getElementById('delirium-ai-input');
   const messages = document.getElementById('delirium-ai-messages');
   const send = document.getElementById('delirium-ai-send');
   const history = [];
 
-  const tokenInput = document.getElementById('delirium-ai-token');
-  const promptInput = document.getElementById('delirium-ai-prompt');
-  const generate = document.getElementById('delirium-ai-generate');
-  const download = document.getElementById('delirium-ai-download');
-  const buildStatus = document.getElementById('delirium-ai-build-status');
-  const buildFiles = document.getElementById('delirium-ai-build-files');
-
-  let currentProjectId = null;
-
-  try {
-    tokenInput.value = sessionStorage.getItem('delirium_builder_token') || '';
-  } catch (_) {}
-
   function addMessage(text, who) {
     const item = document.createElement('div');
-    item.className = 'delirium-ai-msg ' +
-      (who === 'user' ? 'delirium-ai-user' : 'delirium-ai-bot');
+    item.className = 'delirium-ai-msg ' + (who === 'user' ? 'delirium-ai-user' : 'delirium-ai-bot');
     item.textContent = text;
     messages.appendChild(item);
     messages.scrollTop = messages.scrollHeight;
@@ -1386,20 +1268,8 @@
     if (open) input.focus();
   }
 
-  function setMode(mode) {
-    const building = mode === 'build';
-    chatView.hidden = building;
-    buildView.hidden = !building;
-    chatTab.classList.toggle('active', !building);
-    buildTab.classList.toggle('active', building);
-    if (building) promptInput.focus();
-    else input.focus();
-  }
-
   toggle.addEventListener('click', () => setOpen(true));
   close.addEventListener('click', () => setOpen(false));
-  chatTab.addEventListener('click', () => setMode('chat'));
-  buildTab.addEventListener('click', () => setMode('build'));
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -1413,7 +1283,7 @@
     const waiting = addMessage('Thinking...', 'bot');
 
     try {
-      const response = await fetch(API + '/chat', {
+      const response = await fetch('https://ai.deliriums.xyz/api/chat', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({messages: history})
@@ -1421,7 +1291,6 @@
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Request failed');
       if (typeof data.reply !== 'string') throw new Error('Invalid server response');
-
       waiting.textContent = data.reply;
       history.push({role: 'assistant', content: data.reply});
       while (history.length > 12) history.shift();
@@ -1431,108 +1300,6 @@
     } finally {
       send.disabled = false;
       input.focus();
-    }
-  });
-
-  generate.addEventListener('click', async () => {
-    const prompt = promptInput.value.trim();
-    const token = tokenInput.value.trim();
-
-    if (!token) {
-      buildStatus.textContent = 'Enter your private builder token first.';
-      tokenInput.focus();
-      return;
-    }
-    if (!prompt) {
-      buildStatus.textContent = 'Describe the project you want to create.';
-      promptInput.focus();
-      return;
-    }
-    if (generate.disabled) return;
-
-    try {
-      sessionStorage.setItem('delirium_builder_token', token);
-    } catch (_) {}
-
-    generate.disabled = true;
-    download.disabled = true;
-    currentProjectId = null;
-    buildFiles.replaceChildren();
-    buildStatus.textContent = 'Generating your project. This may take a few minutes...';
-
-    try {
-      const response = await fetch(API + '/build', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Builder-Token': token
-        },
-        body: JSON.stringify({prompt})
-      });
-
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'Build request failed');
-
-      currentProjectId = data.project && data.project.id;
-      if (!currentProjectId) throw new Error('The server did not return a project ID.');
-
-      buildStatus.textContent =
-        'Project created: ' + (data.project.name || 'New project');
-
-      (data.project.files || []).forEach(file => {
-        const li = document.createElement('li');
-        li.textContent = file;
-        buildFiles.appendChild(li);
-      });
-
-      download.disabled = false;
-    } catch (error) {
-      buildStatus.textContent = 'Build failed: ' + error.message;
-    } finally {
-      generate.disabled = false;
-    }
-  });
-
-  download.addEventListener('click', async () => {
-    const token = tokenInput.value.trim();
-    if (!currentProjectId || !token || download.disabled) return;
-
-    download.disabled = true;
-    buildStatus.textContent = 'Preparing your ZIP download...';
-
-    try {
-      const response = await fetch(API + '/download', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Builder-Token': token
-        },
-        body: JSON.stringify({project_id: currentProjectId})
-      });
-
-      if (!response.ok) {
-        let message = 'Download failed';
-        try {
-          const data = await response.json();
-          message = data.error || message;
-        } catch (_) {}
-        throw new Error(message);
-      }
-
-      const blob = await response.blob();
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = 'delirium-project.zip';
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      URL.revokeObjectURL(url);
-      buildStatus.textContent = 'Your project ZIP is ready.';
-    } catch (error) {
-      buildStatus.textContent = 'Download failed: ' + error.message;
-    } finally {
-      download.disabled = false;
     }
   });
 })();
