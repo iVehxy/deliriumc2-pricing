@@ -1348,8 +1348,8 @@
 
     try {
       const isBuild =
-        /^(build|create|make|generate|develop)\b/i.test(prompt) ||
-        /^(can you|please)\s+(build|create|make|generate|develop)\b/i.test(prompt);
+        /\b(build|create|make|generate|develop)\b/i.test(prompt) &&
+        /\b(app|application|website|web app|script|software|tool|bot|game|api|server|dashboard|extension|plugin|automation|calculator|converter|editor|launcher|desktop|mobile|android|ios|project|system)\b/i.test(prompt);
 
       if (isBuild) await buildProject(prompt, waiting);
       else await chat(prompt, waiting);
